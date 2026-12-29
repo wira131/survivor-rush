@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          [ -f setup/version ] || exit 0
+          ls setup/part.* > /dev/null 2>&1 || exit 0
           V=$(cat setup/version); cat setup/part.* > SurvivorRush-Setup.exe
           sha256sum -c setup/sha256
           gh release delete "v$V" --cleanup-tag --yes || true
