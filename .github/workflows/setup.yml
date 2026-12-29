@@ -1,0 +1,21 @@
+# Joins the parts of the installer and puts it on the Releases page
+name: Installer
+on:
+  push:
+    branches: [main]
+    paths: ['setup/**']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          [ -f setup/version ] || exit 0
+          V=$(cat setup/version); cat setup/part.* > SurvivorRush-Setup.exe
+          sha256sum -c setup/sha256
+          gh release delete "v$V" --cleanup-tag --yes || true
+          gh release create "v$V" SurvivorRush-Setup.exe --title "Survivor Rush $V" --notes-file setup/notes.md --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
